@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: autogen-sa
+  namespace: autogen-ops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: autogen-role
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "namespaces"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: autogen-binding
+subjects:
+  - kind: ServiceAccount
+    name: autogen-sa
+    namespace: autogen-ops # This MUST match the Pod's namespace
+roleRef:
+  kind: ClusterRole
+  name: autogen-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: autogen-responder
+  namespace: autogen-ops
+spec:
+  serviceAccountName: autogen-sa
+  containers:
+  - name: responder
+    image: autogen-responder:latest
+    imagePullPolicy: Never
+    env:
+    - name: OLLAMA_URL
+      # Note: If Ollama is in 'default', use the full DNS name
+      value: "http://ollama-service.default.svc.cluster.local:11434/v1"

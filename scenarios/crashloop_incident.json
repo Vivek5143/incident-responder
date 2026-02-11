@@ -1,0 +1,8 @@
+{
+    "incident_id": "INC-1234",
+    "alert_name": "PodCrashLooping",
+    "severity": "High",
+    "description": "Payment service pods are restarting frequently.",
+    "affected_services": ["payment-service"],
+    "timestamp": "2023-10-27T10:00:00Z"
+}
